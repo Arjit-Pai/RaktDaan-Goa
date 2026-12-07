@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify Donor Pass — RaktDaan Goa</title>
+  <meta name="theme-color" content="#0D0D0D" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bgBase: "#0D0D0D",
+            surface: "#161616",
+            primaryRed: "#D32F2F",
+            darkRed: "#B71C1C",
+            softRed: "#EF9A9A",
+            primaryText: "#E8E8E8",
+            mutedText: "#888888",
+            onlineGreen: "#4CAF50",
+            waGreen: "#25D366"
+          },
+          fontFamily: {
+            display: ["Syne", "sans-serif"],
+            sans: ["DM Sans", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="./style.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-[#0D0D0D] text-[#E8E8E8] min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="border-b border-white/10 bg-[#0D0D0D]/95 backdrop-blur-md">
+    <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <a href="./index.html" class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-xl bg-[#D32F2F] flex items-center justify-center">
+          <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2.25c-.47 0-.91.22-1.19.6C8.32 6.24 5 11.12 5 14.75 5 18.75 8.13 22 12 22s7-3.25 7-7.25c0-3.63-3.32-8.51-5.81-11.9a1.48 1.48 0 0 0-1.19-.6Z"/>
+          </svg>
+        </span>
+        <div>
+          <div class="font-display text-lg font-extrabold tracking-tight leading-none">
+            Rakt<span class="text-[#D32F2F]">Daan</span>
+          </div>
+          <div class="text-[10px] uppercase tracking-[0.2em] text-[#888888]">
+            QR &amp; NFC Verification
+          </div>
+        </div>
+      </a>
+      <a href="./index.html" class="px-3.5 py-2 rounded-xl bg-[#161616] border border-white/10 hover:border-[#D32F2F] text-xs font-bold">
+        ← Back to RaktDaan
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto w-full px-4 py-6 space-y-5 flex-1">
+    <!-- Mandatory Clinical Protocol Disclaimer -->
+    <div class="rounded-2xl bg-[#D32F2F]/10 border border-[#D32F2F]/40 p-4 flex items-start gap-3">
+      <span class="px-2 py-0.5 rounded bg-[#D32F2F] text-white text-[10px] font-bold uppercase tracking-wider shrink-0 mt-0.5">
+        Clinical Protocol
+      </span>
+      <p class="text-xs sm:text-sm text-[#E8E8E8] leading-relaxed">
+        RaktDaan QR/NFC verification covers pre-screening and 90-day cooldown checks only. Mandatory on-site <strong>hemoglobin, blood pressure, and rapid infectious disease tests</strong> remain required prior to collection.
+      </p>
+    </div>
+
+    <!-- Quick Lookup if no ?id= or switching donor -->
+    <form id="verify-lookup-form" class="rounded-2xl bg-[#161616] border border-white/10 p-4 flex flex-col sm:flex-row gap-2.5">
+      <input id="verify-id-input" type="text" placeholder="Enter Donor ID (e.g. RD-GOA-XXXX)" class="rd-input" />
+      <button type="submit" class="tap-target px-5 py-2.5 rounded-xl bg-[#E8E8E8] hover:bg-white text-[#0D0D0D] font-bold text-sm transition shrink-0">
+        Check Donor ID
+      </button>
+    </form>
+
+    <!-- Verification Status Container -->
+    <div id="verify-result-mount"></div>
+  </main>
+
+  <footer class="max-w-3xl mx-auto w-full px-4 py-5 border-t border-white/10 text-xs text-[#888888] flex items-center justify-between">
+    <span>raktdaan.in · Goa Blood Bank Verification</span>
+    <span>Verified Blood Bank Intake Portal</span>
+  </footer>
+
+  <script defer src="./js/config.js?v=3"></script>
+  <script defer src="./js/cooldown.js?v=3"></script>
+  <script defer src="./js/db.js?v=3"></script>
+  <script defer src="./verify.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RaktDaan — Find Blood. Save Life. No Login Needed. | Goa</title>
+  <meta name="description" content="Connect with verified, available blood donors across Goa in under 30 seconds. Zero login required for seekers. 90-day medical cooldown, 6-hr live window & QR/NFC verification." />
+  <meta name="theme-color" content="#0D0D0D" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+
+  <!-- Google Fonts: Syne (Display) + DM Sans (Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bgBase: "#0D0D0D",
+            surface: "#161616",
+            primaryRed: "#D32F2F",
+            darkRed: "#B71C1C",
+            softRed: "#EF9A9A",
+            primaryText: "#E8E8E8",
+            mutedText: "#888888",
+            onlineGreen: "#4CAF50",
+            waGreen: "#25D366",
+            offlineGrey: "#555555"
+          },
+          fontFamily: {
+            display: ["Syne", "sans-serif"],
+            sans: ["DM Sans", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="stylesheet" href="./style.css" />
+
+  <!-- Third-party lightweight CDN libraries (Free Tier Jamstack) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script defer src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body class="bg-[#0D0D0D] text-[#E8E8E8] pb-24 md:pb-12">
+
+  <!-- Top Emergency Bar & Navigation -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#0D0D0D]/95 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <a href="#find" data-route="find" class="flex items-center gap-2.5 group shrink-0">
+        <span class="w-9 h-9 rounded-xl bg-[#D32F2F] group-hover:bg-[#B71C1C] transition flex items-center justify-center shadow-lg shadow-[#D32F2F]/25">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2.25c-.47 0-.91.22-1.19.6C8.32 6.24 5 11.12 5 14.75 5 18.75 8.13 22 12 22s7-3.25 7-7.25c0-3.63-3.32-8.51-5.81-11.9a1.48 1.48 0 0 0-1.19-.6Z"/>
+          </svg>
+        </span>
+        <div>
+          <div class="font-display text-xl font-extrabold tracking-tight leading-none">
+            Rakt<span class="text-[#D32F2F]">Daan</span>
+          </div>
+          <div class="text-[10px] tracking-[0.2em] text-[#888888] uppercase mt-0.5">
+            Rakt · Daan · Seva
+          </div>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-1.5" aria-label="Primary navigation">
+        <button data-nav="find" class="nav-tab px-3.5 py-2 rounded-xl border border-transparent text-sm font-medium">Find Blood</button>
+        <button data-nav="register" class="nav-tab px-3.5 py-2 rounded-xl border border-transparent text-sm font-medium">Become a Donor</button>
+        <button data-nav="dashboard" class="nav-tab px-3.5 py-2 rounded-xl border border-transparent text-sm font-medium">Donor Dashboard</button>
+        <button data-nav="hospitals" class="nav-tab px-3.5 py-2 rounded-xl border border-transparent text-sm font-medium">Hospitals</button>
+        <button data-nav="eligibility" class="nav-tab px-3.5 py-2 rounded-xl border border-transparent text-sm font-medium">Eligibility</button>
+        <button data-nav="scanner" class="nav-tab px-3.5 py-2 rounded-xl border border-transparent text-sm font-medium">Hospital QR</button>
+      </nav>
+
+      <!-- Live Network Indicator -->
+      <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#161616] border border-white/10 text-xs font-semibold text-[#E8E8E8] shrink-0">
+        <span class="w-2 h-2 rounded-full bg-[#4CAF50] pulse-online"></span>
+        Goa Live Network
+      </span>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-6xl mx-auto px-4 pt-5 md:pt-7 space-y-8">
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: FIND BLOOD (HOME + PINNED MY DIGI-CARD + ZERO-LOGIN SEARCH)   -->
+    <!-- ===================================================================== -->
+    <section id="view-find" data-view="find" class="space-y-6">
+
+      <!-- Pinned "My Digi-Card" Banner (appears right after registration or login) -->
+      <div id="home-pinned-digicard" class="hidden rounded-2xl bg-gradient-to-br from-[#1C1111] to-[#161616] border border-[#D32F2F]/45 p-5 md:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
+          <div>
+            <div class="inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-[#4CAF50] font-bold">
+              <span class="w-2 h-2 rounded-full bg-[#4CAF50] pulse-online"></span>
+              My Digi-Card · Cached Offline for Hospital Basements
+            </div>
+            <h2 class="font-display text-xl font-extrabold mt-0.5">Your RaktDaan QR + NFC Donor Pass</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <a id="pinned-verify-link" href="./verify.html" class="px-3 py-1.5 rounded-lg bg-[#0D0D0D] border border-white/15 hover:border-[#EF9A9A] text-xs font-semibold text-[#EF9A9A]">
+              Open Verify Page →
+            </a>
+            <button id="btn-pinned-dismiss" type="button" class="px-2.5 py-1.5 rounded-lg text-xs text-[#888888] hover:text-white">
+              Hide
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div id="home-pinned-card-mount" class="lg:col-span-6"></div>
+
+          <div class="lg:col-span-6 space-y-3">
+            <!-- 6-Hour Auto-Expiring Online Toggle -->
+            <div class="rounded-xl bg-[#0D0D0D] border border-white/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div id="pinned-online-title" class="text-sm font-bold">--</div>
+                <div id="pinned-online-sub" class="text-xs text-[#888888]">--</div>
+              </div>
+              <button id="btn-pinned-toggle-online" type="button" class="tap-target px-4 py-2.5 rounded-xl font-bold text-xs transition shrink-0">
+                --
+              </button>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5">
+              <button id="btn-pinned-download-png" type="button"
+                class="tap-target flex-1 min-w-[160px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#D32F2F] hover:bg-[#B71C1C] text-white font-bold text-sm transition">
+                Download PNG Pass
+              </button>
+              <button id="btn-pinned-write-nfc" type="button"
+                class="hidden tap-target flex-1 min-w-[160px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#0D0D0D] border border-[#EF9A9A]/40 hover:border-[#EF9A9A] text-[#EF9A9A] font-bold text-sm transition">
+                Write NFC Tag
+              </button>
+              <button type="button" data-goto="dashboard"
+                class="tap-target px-4 py-3 rounded-xl bg-[#0D0D0D] border border-white/15 hover:border-[#D32F2F] text-xs font-bold">
+                Full Dashboard
+              </button>
+            </div>
+            <div id="pinned-nfc-feedback" class="hidden text-xs rounded-xl p-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Emergency Hero -->
+      <div class="rounded-2xl bg-[#161616] border border-white/10 p-5 md:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div class="space-y-2 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#D32F2F]/15 border border-[#D32F2F]/30 text-[#EF9A9A] text-xs font-semibold">
+              <span class="w-2 h-2 rounded-full bg-[#4CAF50] pulse-online"></span>
+              Goa Hyper-Local Emergency Network · Under 30s
+            </div>
+            <h1 class="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight leading-tight">
+              Find Blood. Save Life. <span class="text-[#D32F2F]">No Login Needed.</span>
+            </h1>
+            <p class="text-sm sm:text-base text-[#888888]">
+              Real-time donor availability across North &amp; South Goa with 6-hour live status windows and 90-day medical cooldown protection.
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 shrink-0">
+            <a href="#seeker-search-panel"
+              class="tap-target inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#D32F2F] hover:bg-[#B71C1C] text-white font-bold text-sm transition shadow-lg shadow-[#D32F2F]/25">
+              Find Blood Now
+            </a>
+            <button type="button" data-goto="register"
+              class="tap-target inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#0D0D0D] border border-white/15 hover:border-[#D32F2F] text-[#E8E8E8] font-bold text-sm transition">
+              Become a Donor
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Stats Strip -->
+        <div class="mt-5 pt-4 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center sm:text-left">
+          <div class="rounded-xl bg-[#0D0D0D] px-3.5 py-2.5 border border-white/5">
+            <div class="text-xs text-[#888888]">Online Now (6h Window)</div>
+            <div class="font-display text-xl font-extrabold text-[#4CAF50]" id="stat-online-donors">--</div>
+          </div>
+          <div class="rounded-xl bg-[#0D0D0D] px-3.5 py-2.5 border border-white/5">
+            <div class="text-xs text-[#888888]">Verified Goa Donors</div>
+            <div class="font-display text-xl font-extrabold text-[#E8E8E8]" id="stat-total-donors">--</div>
+          </div>
+          <div class="rounded-xl bg-[#0D0D0D] px-3.5 py-2.5 border border-white/5">
+            <div class="text-xs text-[#888888]">Goa Blood Banks</div>
+            <div class="font-display text-xl font-extrabold text-[#EF9A9A]" id="stat-hospitals">5</div>
+          </div>
+          <div class="rounded-xl bg-[#0D0D0D] px-3.5 py-2.5 border border-white/5">
+            <div class="text-xs text-[#888888]">Seeker Login Barriers</div>
+            <div class="font-display text-xl font-extrabold text-[#E8E8E8]">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zero-Login Seeker Filter Panel -->
+      <div id="seeker-search-panel" class="rounded-2xl bg-[#161616] border border-white/10 p-5 md:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="font-display text-xl font-extrabold">Find an Available Donor — Instantly</h2>
+            <p class="text-xs text-[#888888]">Tap a blood group and Goa city. Filters active 6-hour online &amp; cooldown-cleared donors automatically.</p>
+          </div>
+          <button type="button" id="btn-reset-filters" class="text-xs text-[#EF9A9A] hover:underline self-start sm:self-auto">
+            Reset Filters
+          </button>
+        </div>
+
+        <!-- Blood Group Quick Pills -->
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-[#888888] mb-2 font-semibold">1. Select Blood Group</label>
+          <div id="blood-group-pills" class="flex flex-wrap gap-2">
+            <button type="button" data-bg="ALL" class="bg-pill active px-3.5 py-2 rounded-xl font-display font-bold text-sm">ALL</button>
+          </div>
+        </div>
+
+        <!-- City & Preferred Hospital Dropdowns -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-end">
+          <div>
+            <label for="filter-city" class="block text-xs uppercase tracking-wider text-[#888888] mb-1.5 font-semibold">2. Goa City / Taluka</label>
+            <select id="filter-city" class="rd-input">
+              <option value="ALL">All Goa Cities</option>
+            </select>
+          </div>
+          <div>
+            <label for="filter-hospital" class="block text-xs uppercase tracking-wider text-[#888888] mb-1.5 font-semibold">3. Preferred Hospital (Optional)</label>
+            <select id="filter-hospital" class="rd-input">
+              <option value="ALL">Any Goa Hospital / Blood Bank</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-between sm:justify-start gap-3 bg-[#0D0D0D] border border-white/10 rounded-xl px-3.5 min-h-[46px]">
+            <label for="filter-include-offline" class="text-xs text-[#E8E8E8] cursor-pointer select-none">
+              Show offline / cooldown / expired
+            </label>
+            <input id="filter-include-offline" type="checkbox" class="w-4 h-4 accent-[#D32F2F] cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Smart Blood Compatibility Matrix Banner -->
+        <div id="compatibility-banner" class="hidden rounded-xl bg-[#4CAF50]/10 border border-[#4CAF50]/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-bold text-[#4CAF50]" id="compat-banner-title">Smart Compatibility Match Available</div>
+            <div class="text-xs text-[#E8E8E8]/85 mt-0.5" id="compat-banner-desc">--</div>
+          </div>
+          <button type="button" id="btn-show-compatible"
+            class="tap-target px-4 py-2.5 rounded-xl bg-[#4CAF50] hover:bg-[#43a047] text-[#0D0D0D] font-bold text-xs transition shrink-0">
+            Show Compatible Donors
+          </button>
+        </div>
+
+        <!-- Results Header -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+          <div id="results-summary" class="text-sm font-medium text-[#E8E8E8]">Loading Goa donors...</div>
+          <button type="button" data-goto="hospitals" class="text-xs font-semibold text-[#EF9A9A] hover:underline">
+            View Blood Banks &amp; e-RaktKosh →
+          </button>
+        </div>
+
+        <!-- Donor Cards Grid -->
+        <div id="donor-results-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Urgent WhatsApp Broadcast Box -->
+      <div id="urgent-broadcast-box" class="rounded-2xl bg-gradient-to-br from-[#231010] to-[#161616] border border-[#D32F2F]/45 p-5 md:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div class="space-y-1.5 max-w-xl">
+            <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#EF9A9A]">
+              <span>Need Blood in 20 Minutes?</span>
+            </div>
+            <h3 class="font-display text-xl font-extrabold text-white">Urgent Goa WhatsApp Broadcast</h3>
+            <p class="text-sm text-[#E8E8E8]/80">
+              No immediate match or need multiple units? Send a pre-filled emergency alert to Goa WhatsApp groups on any 2G/3G connection.
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+            <input id="urgent-contact-phone" type="tel" inputmode="numeric" maxlength="13"
+              placeholder="Attender phone (optional)"
+              class="rd-input sm:w-52" />
+            <a id="btn-urgent-whatsapp" href="#" target="_blank" rel="noopener noreferrer"
+              class="tap-target inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#25D366] hover:bg-[#1ebe5a] text-[#0D0D0D] font-bold text-sm transition shrink-0 shadow-lg shadow-[#25D366]/20">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2Zm5.76 14.07c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.91-1.26-4.81-4.19-4.96-4.39-.14-.2-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2.02.9 2.17.07.14.12.31.02.5-.1.2-.15.31-.3.48-.14.17-.31.38-.44.51-.14.15-.3.3-.13.6.17.29.77 1.26 1.65 2.05 1.13 1.01 2.09 1.32 2.38 1.47.3.14.47.12.64-.07.17-.2.74-.86.94-1.16.2-.29.39-.24.66-.14.27.1 1.72.81 2.01.96.3.14.49.22.56.34.07.12.07.69-.17 1.37Z"/>
+              </svg>
+              <span>Urgent WhatsApp Broadcast</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- How It Works (3 Steps) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="rounded-2xl bg-[#161616] border border-white/10 p-5 space-y-1.5">
+          <div class="text-xs font-bold text-[#EF9A9A] uppercase tracking-wider">Step 01 · Seeker</div>
+          <h4 class="font-display text-base font-bold">Filter &amp; Call in &lt; 30s</h4>
+          <p class="text-xs text-[#888888]">Pick blood group and Goa city, or use Smart Compatibility fallback to call/WhatsApp ready donors immediately.</p>
+        </div>
+        <div class="rounded-2xl bg-[#161616] border border-white/10 p-5 space-y-1.5">
+          <div class="text-xs font-bold text-[#EF9A9A] uppercase tracking-wider">Step 02 · Donor</div>
+          <h4 class="font-display text-base font-bold">Instant Home QR + NFC Pass</h4>
+          <p class="text-xs text-[#888888]">Register once with a 4-digit PIN to pin your offline-cached QR/NFC Digi-Card and 6-hour availability toggle right on Home.</p>
+        </div>
+        <div class="rounded-2xl bg-[#161616] border border-white/10 p-5 space-y-1.5">
+          <div class="text-xs font-bold text-[#EF9A9A] uppercase tracking-wider">Step 03 · Hospital</div>
+          <h4 class="font-display text-base font-bold">Scan QR/NFC &rarr; verify.html</h4>
+          <p class="text-xs text-[#888888]">Staff scan QR or tap NFC tag to open verify.html, check cooldown clearance, and lock Offline for 90 days via PIN.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: BECOME A DONOR                                                -->
+    <!-- ===================================================================== -->
+    <section id="view-register" data-view="register" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <span class="text-xs uppercase tracking-widest text-[#EF9A9A] font-semibold">Donor Registration</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold mt-1">Be Someone's Hero Today</h2>
+          <p class="text-sm text-[#888888] mt-1">Submit your profile with a 4-digit PIN — you'll be redirected to Home immediately with your pinned QR/NFC Digi-Card.</p>
+        </div>
+        <button type="button" data-goto="eligibility" class="text-xs font-semibold text-[#EF9A9A] hover:underline self-start sm:self-auto">
+          Review 8-Point Eligibility Checklist →
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <form id="donor-register-form" class="lg:col-span-7 rounded-2xl bg-[#161616] border border-white/10 p-5 md:p-6 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="reg-name" class="block text-xs font-semibold text-[#888888] uppercase tracking-wider mb-1.5">Full Name *</label>
+              <input id="reg-name" type="text" required minlength="2" placeholder="e.g., Aarav Desai" class="rd-input" />
+            </div>
+            <div>
+              <label for="reg-blood-group" class="block text-xs font-semibold text-[#888888] uppercase tracking-wider mb-1.5">Blood Group *</label>
+              <select id="reg-blood-group" required class="rd-input">
+                <option value="">Select Blood Group</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="reg-city" class="block text-xs font-semibold text-[#888888] uppercase tracking-wider mb-1.5">Goa City / Taluka *</label>
+              <select id="reg-city" required class="rd-input">
+                <option value="">Select City</option>
+              </select>
+            </div>
+            <div>
+              <label for="reg-phone" class="block text-xs font-semibold text-[#888888] uppercase tracking-wider mb-1.5">Phone (10-digit) *</label>
+              <input id="reg-phone" type="tel" inputmode="numeric" required placeholder="10-digit mobile" class="rd-input" />
+            </div>
+            <div>
+              <label for="reg-pin" class="block text-xs font-semibold text-[#888888] uppercase tracking-wider mb-1.5">4-Digit PIN *</label>
+              <input id="reg-pin" type="password" inputmode="numeric" maxlength="4" minlength="4" pattern="[0-9]{4}" required placeholder="••••" class="rd-input font-mono tracking-widest" />
+            </div>
+          </div>
+
+          <div>
+            <label for="reg-hospital" class="block text-xs font-semibold text-[#888888] uppercase tracking-wider mb-1.5">Preferred Donation Hospital *</label>
+            <select id="reg-hospital" required class="rd-input"></select>
+          </div>
+
+          <div class="rounded-xl bg-[#0D0D0D] border border-white/10 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <label for="reg-last-donated" class="text-xs font-semibold text-[#888888] uppercase tracking-wider">Last Donation Date</label>
+              <label class="inline-flex items-center gap-2 text-xs text-[#E8E8E8] cursor-pointer">
+                <input id="reg-never-donated" type="checkbox" class="w-4 h-4 accent-[#4CAF50]" checked />
+                Never donated before
+              </label>
+            </div>
+            <input id="reg-last-donated" type="date" disabled class="rd-input opacity-50" />
+            <div id="reg-cooldown-preview" class="text-xs text-[#4CAF50] font-medium">
+              Status on registration: ELIGIBLE — 6-hour Online window activated on Home.
+            </div>
+          </div>
+
+          <label class="flex items-start gap-3 p-3.5 rounded-xl bg-[#0D0D0D] border border-white/10 cursor-pointer">
+            <input id="reg-eligibility-check" type="checkbox" required class="mt-0.5 w-5 h-5 accent-[#D32F2F] shrink-0" />
+            <span class="text-xs text-[#E8E8E8] leading-relaxed">
+              I confirm that I meet all <button type="button" data-goto="eligibility" class="text-[#EF9A9A] underline">8 medical eligibility criteria</button> (Age 18–65, Weight 45kg+, no fever/alcohol/blood thinners, and no HIV/Hepatitis/Malaria).
+            </span>
+          </label>
+
+          <div class="rounded-xl bg-[#0D0D0D] border border-white/10 p-3.5 text-xs text-[#888888] leading-relaxed">
+            <strong class="text-[#E8E8E8]">Privacy Notice:</strong> Your phone number is never exposed publicly in search listings and is shared only on-demand with emergency seekers while your 6-hour Online status is active. You can permanently erase your profile anytime.
+          </div>
+
+          <div id="reg-feedback" class="hidden rounded-xl p-3.5 text-sm"></div>
+
+          <button type="submit"
+            class="tap-target w-full rounded-xl bg-[#D32F2F] hover:bg-[#B71C1C] text-white font-bold text-sm py-3.5 transition shadow-lg shadow-[#D32F2F]/25">
+            Register &amp; Pin My QR/NFC Digi-Card on Home
+          </button>
+        </form>
+
+        <!-- Info Panel -->
+        <div class="lg:col-span-5 rounded-2xl bg-[#161616] border border-white/10 p-6 space-y-4">
+          <div class="w-12 h-12 rounded-2xl bg-[#D32F2F]/15 text-[#EF9A9A] flex items-center justify-center font-display font-extrabold text-xl">
+            QR
+          </div>
+          <h3 class="font-display text-lg font-bold">Instant Home-Page Pass</h3>
+          <ul class="space-y-2.5 text-xs text-[#888888] leading-relaxed">
+            <li><strong class="text-[#E8E8E8]">1. Pinned Immediately:</strong> Redirects straight to Home with your live QR code (<span class="font-mono text-[#EF9A9A]">verify.html?id=RD-GOA-XXXX</span>).</li>
+            <li><strong class="text-[#E8E8E8]">2. Android Web NFC:</strong> Write your pass directly onto an NTAG213 sticker on Android Chrome.</li>
+            <li><strong class="text-[#E8E8E8]">3. Offline PWA Cache:</strong> Your Digi-Card stays cached locally even inside hospital basements with zero signal.</li>
+            <li><strong class="text-[#E8E8E8]">4. 6-Hour Auto-Expiry:</strong> Online availability automatically expires after 6 hours so seekers never see stale profiles.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: DONOR DASHBOARD (PIN AUTH + 6-HR WINDOW + 90-DAY COOLDOWN)    -->
+    <!-- ===================================================================== -->
+    <section id="view-dashboard" data-view="dashboard" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <span class="text-xs uppercase tracking-widest text-[#EF9A9A] font-semibold">Self-Service Portal</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold mt-1">Donor Dashboard</h2>
+          <p class="text-sm text-[#888888] mt-1">Sign in with your Donor ID/Phone &amp; 4-digit PIN to manage your 6-hour online window and cooldown.</p>
+        </div>
+        <button id="btn-dash-logout" type="button" class="hidden text-xs text-[#EF9A9A] hover:underline self-start sm:self-auto">
+          Switch Donor Profile
+        </button>
+      </div>
+
+      <!-- Donor Lookup + PIN Box -->
+      <div id="dash-login-panel" class="max-w-xl">
+        <form id="dash-lookup-form" class="rounded-2xl bg-[#161616] border border-white/10 p-5 md:p-6 space-y-4">
+          <h3 class="font-display text-lg font-bold">Donor Sign-In (ID / Phone + 4-Digit PIN)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label for="dash-lookup-input" class="block text-xs uppercase tracking-wider text-[#888888] mb-1">Donor ID or Phone</label>
+              <input id="dash-lookup-input" type="text" required placeholder="RD-GOA-XXXX or 10-digit phone" class="rd-input" />
+            </div>
+            <div>
+              <label for="dash-pin-input" class="block text-xs uppercase tracking-wider text-[#888888] mb-1">4-Digit PIN</label>
+              <input id="dash-pin-input" type="password" inputmode="numeric" maxlength="4" required placeholder="••••" class="rd-input font-mono tracking-widest" />
+            </div>
+          </div>
+          <div id="dash-lookup-error" class="hidden text-xs text-[#EF9A9A] bg-[#D32F2F]/15 border border-[#D32F2F]/35 rounded-xl p-3"></div>
+          <button type="submit" class="tap-target w-full rounded-xl bg-[#D32F2F] hover:bg-[#B71C1C] text-white font-bold text-sm py-3 transition">
+            Unlock Donor Dashboard
+          </button>
+        </form>
+      </div>
+
+      <!-- Authenticated Donor Workspace -->
+      <div id="dash-active-panel" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Online / Cooldown Status Card -->
+          <div class="rounded-2xl bg-[#161616] border border-white/10 p-5 md:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="text-xs text-[#EF9A9A] font-mono font-semibold" id="dash-donor-id">--</div>
+                <h3 class="font-display text-xl font-extrabold" id="dash-donor-name">--</h3>
+              </div>
+              <span class="font-display text-2xl font-extrabold px-3.5 py-1 rounded-xl bg-[#D32F2F] text-white" id="dash-donor-bg">--</span>
+            </div>
+
+            <!-- Live 6-Hr Toggle vs Cooldown Lock -->
+            <div id="dash-availability-box" class="rounded-xl bg-[#0D0D0D] border border-white/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="text-sm font-bold flex items-center gap-2" id="dash-status-heading">--</div>
+                <div class="text-xs text-[#888888] mt-0.5" id="dash-status-subtext">--</div>
+              </div>
+              <button type="button" id="btn-dash-toggle-online"
+                class="tap-target px-5 py-2.5 rounded-xl font-bold text-sm transition shrink-0">
+                Toggle Status
+              </button>
+            </div>
+
+            <!-- 90-Day Cooldown Progress Bar -->
+            <div id="dash-cooldown-progress-wrap" class="hidden space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-[#EF9A9A] font-semibold">90-Day Medical Recovery Window</span>
+                <span class="text-[#888888]" id="dash-cooldown-days-label">--</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[#0D0D0D] overflow-hidden border border-white/10">
+                <div id="dash-cooldown-bar" class="h-full bg-[#D32F2F] transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Profile Update Form -->
+          <form id="dash-profile-form" class="rounded-2xl bg-[#161616] border border-white/10 p-5 md:p-6 space-y-4">
+            <h4 class="font-display text-lg font-bold">Update Goa Profile</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="dash-edit-city" class="block text-xs uppercase tracking-wider text-[#888888] mb-1.5">City</label>
+                <select id="dash-edit-city" class="rd-input"></select>
+              </div>
+              <div>
+                <label for="dash-edit-phone" class="block text-xs uppercase tracking-wider text-[#888888] mb-1.5">Phone</label>
+                <input id="dash-edit-phone" type="tel" inputmode="numeric" placeholder="10-digit mobile" class="rd-input" />
+              </div>
+            </div>
+            <div>
+              <label for="dash-edit-hospital" class="block text-xs uppercase tracking-wider text-[#888888] mb-1.5">Preferred Hospital</label>
+              <select id="dash-edit-hospital" class="rd-input"></select>
+            </div>
+            <div id="dash-profile-feedback" class="hidden text-xs rounded-xl p-3"></div>
+            <button type="submit" class="tap-target px-5 py-3 rounded-xl bg-[#D32F2F] hover:bg-[#B71C1C] text-white font-bold text-sm transition">
+              Save Profile Changes
+            </button>
+          </form>
+
+          <!-- Donation History Log -->
+          <div class="rounded-2xl bg-[#161616] border border-white/10 p-5 md:p-6 space-y-3">
+            <h4 class="font-display text-lg font-bold">Donation History Log</h4>
+            <div id="dash-history-list" class="space-y-2 text-sm text-[#888888]"></div>
+          </div>
+
+          <!-- DPDP Act Right-to-Erasure: Permanent Account Deletion -->
+          <div class="rounded-2xl bg-[#1A0D0D] border border-[#D32F2F]/40 p-5 md:p-6 space-y-3">
+            <h4 class="font-display text-lg font-bold text-[#EF9A9A]">Delete My Donor Profile Permanently</h4>
+            <p class="text-xs text-[#888888] leading-relaxed">
+              Under India's DPDP Act, you can permanently erase your RaktDaan donor record, phone number, and donation logs from our database immediately.
+            </p>
+            <div id="dash-delete-feedback" class="hidden text-xs rounded-xl p-3"></div>
+            <button type="button" id="btn-dash-delete-account"
+              class="tap-target px-5 py-3 rounded-xl bg-[#D32F2F]/20 hover:bg-[#D32F2F] border border-[#D32F2F]/60 text-[#EF9A9A] hover:text-white font-bold text-sm transition">
+              Delete My Donor Profile Permanently
+            </button>
+          </div>
+        </div>
+
+        <!-- Donor Digi-Card -->
+        <div class="lg:col-span-5 space-y-3">
+          <div id="dash-digicard-mount"></div>
+          <div class="flex flex-col sm:flex-row gap-2.5 max-w-md mx-auto">
+            <button type="button" id="btn-dash-download-png"
+              class="tap-target flex-1 flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#D32F2F] hover:bg-[#B71C1C] text-white font-bold text-sm transition">
+              Download PNG Pass
+            </button>
+            <button type="button" id="btn-dash-write-nfc"
+              class="hidden tap-target flex-1 items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#161616] border border-[#EF9A9A]/40 text-[#EF9A9A] font-bold text-sm transition">
+              Write NFC Tag
+            </button>
+          </div>
+          <div class="text-center">
+            <a id="dash-verify-link" href="./verify.html" class="text-xs text-[#EF9A9A] hover:underline">
+              Open Standalone Verification Page (verify.html) →
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 4: GOA HOSPITAL DIRECTORY & e-RAKTKOSH                           -->
+    <!-- ===================================================================== -->
+    <section id="view-hospitals" data-view="hospitals" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs uppercase tracking-widest text-[#EF9A9A] font-semibold">Goa Blood Banks</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold mt-1">Donation Centres Near You</h2>
+          <p class="text-sm text-[#888888] mt-1">Verified 24/7 hospitals &amp; blood banks across North &amp; South Goa plus live e-RaktKosh stock lookup.</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+          <a id="btn-eraktkosh-link" href="https://www.eraktkosh.in/BLDAHIMS/bloodbank/stockAvailability.cnt" target="_blank" rel="noopener noreferrer"
+            class="tap-target inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-[#D32F2F]/15 border border-[#D32F2F]/45 hover:bg-[#D32F2F] hover:text-white text-[#EF9A9A] font-bold text-xs transition shrink-0">
+            Check e-RaktKosh Goa Stock ↗
+          </a>
+          <div class="w-full sm:w-48">
+            <label for="hosp-city-filter" class="block text-xs uppercase tracking-wider text-[#888888] mb-1">Filter by City</label>
+            <select id="hosp-city-filter" class="rd-input">
+              <option value="ALL">All Goa Centres</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="hospital-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <!-- Lightweight OpenStreetMap Embed for Goa -->
+      <div class="rounded-2xl bg-[#161616] border border-white/10 p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display text-base font-bold">Goa Blood Bank Corridor Map</h3>
+          <span class="text-xs text-[#888888]">Mapusa · Panaji · Bambolim · Ponda · Margao</span>
+        </div>
+        <div class="rounded-xl overflow-hidden border border-white/10 bg-[#0D0D0D] h-64 sm:h-72">
+          <iframe
+            title="Goa Verified Blood Banks Map"
+            class="w-full h-full border-0 grayscale invert contrast-125 opacity-90"
+            loading="lazy"
+            src="https://www.openstreetmap.org/export/embed.html?bbox=73.72%2C15.22%2C74.08%2C15.63&layer=mapnik">
+          </iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 5: BEFORE YOU DONATE — 8-POINT ELIGIBILITY                       -->
+    <!-- ===================================================================== -->
+    <section id="view-eligibility" data-view="eligibility" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <span class="text-xs uppercase tracking-widest text-[#EF9A9A] font-semibold">Pre-Donation Safety</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold mt-1">Are You Ready to Donate?</h2>
+          <p class="text-sm text-[#888888] mt-1">Verify these 8 mandatory medical safety criteria before registering as a RaktDaan donor.</p>
+        </div>
+        <div class="px-3.5 py-2 rounded-xl bg-[#161616] border border-white/10 text-xs font-semibold">
+          Self-Check: <span id="elig-checked-count" class="text-[#4CAF50]">0</span> / 8 confirmed
+        </div>
+      </div>
+
+      <div id="eligibility-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+      <div class="rounded-2xl bg-[#161616] border border-white/10 p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="text-sm text-[#E8E8E8]">
+          All 8 checks clear? Register in 30 seconds and get your pinned QR + NFC Digi-Card.
+        </div>
+        <button type="button" id="btn-elig-proceed"
+          class="tap-target w-full sm:w-auto px-6 py-3 rounded-xl bg-[#D32F2F] hover:bg-[#B71C1C] text-white font-bold text-sm transition shrink-0">
+          I'm Eligible — Register Now
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 6: HOSPITAL QR / NFC VERIFICATION PORTAL                         -->
+    <!-- ===================================================================== -->
+    <section id="view-scanner" data-view="scanner" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <span class="text-xs uppercase tracking-widest text-[#EF9A9A] font-semibold">Hospital Reception Desk</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold mt-1">Hospital QR / NFC Verification Portal</h2>
+          <p class="text-sm text-[#888888] mt-1">Scan a donor's QR pass or enter their Donor ID to verify cooldown clearance and mark donated using Staff PIN.</p>
+        </div>
+        <a href="./verify.html" class="text-xs font-semibold text-[#EF9A9A] hover:underline self-start sm:self-auto">
+          Open Standalone verify.html →
+        </a>
+      </div>
+
+      <!-- Mandatory Clinical Protocol Disclaimer -->
+      <div class="rounded-2xl bg-[#D32F2F]/10 border border-[#D32F2F]/40 p-4 flex items-start gap-3">
+        <span class="px-2 py-0.5 rounded bg-[#D32F2F] text-white text-[10px] font-bold uppercase tracking-wider shrink-0 mt-0.5">
+          Clinical Protocol
+        </span>
+        <p class="text-xs sm:text-sm text-[#E8E8E8] leading-relaxed">
+          Digi-Card verification covers pre-screening and 90-day cooldown checks only. Mandatory on-site <strong>hemoglobin, blood pressure, and rapid infectious disease tests</strong> remain required prior to blood collection.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-6 rounded-2xl bg-[#161616] border border-white/10 p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-display text-lg font-bold">1. Camera QR Scanner</h3>
+            <div class="flex gap-2">
+              <button type="button" id="btn-start-scan" class="px-3.5 py-2 rounded-xl bg-[#D32F2F] hover:bg-[#B71C1C] text-white text-xs font-bold transition">
+                Start Camera
+              </button>
+              <button type="button" id="btn-stop-scan" class="hidden px-3.5 py-2 rounded-xl bg-[#0D0D0D] border border-white/15 text-xs font-bold">
+                Stop
+              </button>
+            </div>
+          </div>
+
+          <div id="qr-reader" class="w-full min-h-[210px] flex items-center justify-center text-xs text-[#888888] border border-dashed border-white/15 rounded-xl p-4 text-center">
+            Camera is idle. Tap "Start Camera" to scan a Digi-Card QR, or use Manual Lookup below.
+          </div>
+
+          <form id="scanner-manual-form" class="pt-3 border-t border-white/10 space-y-3">
+            <label for="scanner-manual-input" class="block text-xs uppercase tracking-wider text-[#888888] font-semibold">
+              2. Manual Donor ID or Verify URL Lookup
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input id="scanner-manual-input" type="text" placeholder="RD-GOA-XXXX or verify.html?id=RD-GOA-XXXX" class="rd-input" />
+              <button type="submit" class="tap-target px-5 py-2.5 rounded-xl bg-[#E8E8E8] hover:bg-white text-[#0D0D0D] font-bold text-sm transition shrink-0">
+                Verify
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div id="scanner-result-empty" class="rounded-2xl bg-[#161616] border border-dashed border-white/15 p-8 text-center space-y-2">
+            <div class="font-display text-lg font-bold">Awaiting Scan or Donor ID</div>
+            <p class="text-xs text-[#888888]">Scan a donor's RaktDaan QR/NFC Digi-Card or enter their Donor ID to verify 90-day cooldown clearance.</p>
+          </div>
+          <div id="scanner-result-card" class="hidden"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Desktop Footer -->
+  <footer class="max-w-6xl mx-auto px-4 mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#888888]">
+    <div>
+      <span class="font-display font-bold text-[#E8E8E8]">Rakt<span class="text-[#D32F2F]">Daan</span></span> · raktdaan.in · Goa Emergency Blood Network
+    </div>
+    <div class="flex flex-wrap items-center gap-4">
+      <button type="button" data-goto="find" class="hover:text-[#E8E8E8]">Find Blood</button>
+      <button type="button" data-goto="register" class="hover:text-[#E8E8E8]">Become a Donor</button>
+      <button type="button" data-goto="hospitals" class="hover:text-[#E8E8E8]">Hospitals</button>
+      <button type="button" data-goto="eligibility" class="hover:text-[#E8E8E8]">Eligibility</button>
+      <button type="button" data-goto="scanner" class="hover:text-[#E8E8E8]">Hospital QR</button>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Sticky Navigation (Panic-Proof Tap Targets) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#161616]/95 backdrop-blur-md border-t border-white/10 grid grid-cols-5" aria-label="Mobile quick navigation">
+    <button data-nav="find" class="nav-tab flex flex-col items-center justify-center py-2.5 text-[11px] font-semibold">Find</button>
+    <button data-nav="register" class="nav-tab flex flex-col items-center justify-center py-2.5 text-[11px] font-semibold">Donate</button>
+    <button data-nav="dashboard" class="nav-tab flex flex-col items-center justify-center py-2.5 text-[11px] font-semibold">Dashboard</button>
+    <button data-nav="hospitals" class="nav-tab flex flex-col items-center justify-center py-2.5 text-[11px] font-semibold">Hospitals</button>
+    <button data-nav="scanner" class="nav-tab flex flex-col items-center justify-center py-2.5 text-[11px] font-semibold">QR Scan</button>
+  </nav>
+
+  <!-- Application Scripts -->
+  <script defer src="./js/config.js?v=3"></script>
+  <script defer src="./js/cooldown.js?v=3"></script>
+  <script defer src="./js/db.js?v=3"></script>
+  <script defer src="./js/qr.js?v=3"></script>
+  <script defer src="./app.js?v=3"></script>
+</body>
+</html>

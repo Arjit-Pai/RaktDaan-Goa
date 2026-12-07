@@ -1,0 +1,164 @@
+:root {
+  --bg-base: #0d0d0d;
+  --surface: #161616;
+  --surface-elevated: #1e1e1e;
+  --primary-red: #d32f2f;
+  --dark-red: #b71c1c;
+  --soft-red: #ef9a9a;
+  --text-primary: #e8e8e8;
+  --text-muted: #888888;
+  --online-green: #4caf50;
+  --whatsapp-green: #25d366;
+  --offline-grey: #555555;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+}
+
+body {
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  min-height: 100vh;
+  margin: 0;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: "Syne", sans-serif;
+}
+
+/* Panic-proof tap targets (44px-48px minimum) */
+.tap-target {
+  min-height: 46px;
+}
+
+/* Subtle Digi-Card sheen */
+.digi-card-sheen::after {
+  content: "";
+  position: absolute;
+  inset: -40% -20%;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.04) 48%,
+    rgba(239, 154, 154, 0.05) 52%,
+    transparent 65%
+  );
+  pointer-events: none;
+}
+
+/* Live pulsing status dot */
+@keyframes pulse-live {
+  0% {
+    box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(76, 175, 80, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(76, 175, 80, 0);
+  }
+}
+
+.pulse-online {
+  animation: pulse-live 2s infinite;
+}
+
+/* Active navigation tab */
+.nav-tab {
+  color: var(--text-muted);
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.nav-tab:hover {
+  color: var(--text-primary);
+}
+
+.nav-tab.active {
+  color: var(--text-primary);
+  background-color: rgba(211, 47, 47, 0.15);
+  border-color: rgba(211, 47, 47, 0.45);
+}
+
+/* Blood group filter pill */
+.bg-pill {
+  min-height: 44px;
+  min-width: 52px;
+  border: 1px solid #2b2b2b;
+  background-color: #161616;
+  color: #e8e8e8;
+  transition: all 0.15s ease;
+}
+
+.bg-pill:hover {
+  border-color: #d32f2f;
+}
+
+.bg-pill.active {
+  background-color: #d32f2f;
+  border-color: #d32f2f;
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(211, 47, 47, 0.35);
+}
+
+/* Form inputs in dark mode */
+.rd-input {
+  width: 100%;
+  min-height: 46px;
+  background-color: #0d0d0d;
+  border: 1px solid #2c2c2c;
+  border-radius: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  color: #e8e8e8;
+  font-size: 0.95rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.rd-input:focus {
+  outline: none;
+  border-color: #d32f2f;
+  box-shadow: 0 0 0 2px rgba(211, 47, 47, 0.25);
+}
+
+.rd-input::placeholder {
+  color: #666666;
+}
+
+/* QR Scanner override */
+#qr-reader {
+  border: none !important;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: #0d0d0d;
+}
+
+#qr-reader video {
+  border-radius: 0.75rem;
+  object-fit: cover;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0d0d0d;
+}
+::-webkit-scrollbar-thumb {
+  background: #2b2b2b;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #d32f2f;
+}

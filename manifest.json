@@ -1,0 +1,18 @@
+{
+  "name": "RaktDaan — Goa Blood Donor Network",
+  "short_name": "RaktDaan",
+  "description": "Find Blood. Save Life. No Login Needed. Hyper-local Goa emergency blood donor finder with offline QR/NFC Digi-Card.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0D0D0D",
+  "theme_color": "#0D0D0D",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
